@@ -1,31 +1,27 @@
 
-name: Build JARVIS APK
+
+name: Build JARVIS
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get project files
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build APK
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          workdir: .
-          buildozer_version: stable
+          python-version: '3.11'
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: JARVIS-Android
-          path: ${{ steps.buildozer.outputs.filename }}
-          
+      - name: Install dependencies
+        run: |
+          pip install flask
+
+      - name: Check Python code
+        run: |
+          python -m py_compile main.py
